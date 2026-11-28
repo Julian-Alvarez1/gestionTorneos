@@ -130,5 +130,67 @@ public class EquipoCtrl {
         return "redirect:/equipos/" + idEquipo;
 
     }
+
+    //Siendo SOLO capitan, podras agregar a un jugador al equipo
+    @PostMapping("/{idEquipo}/miembros/agregar")
+    public String agregarMiembro(@PathVariable("idEquipo") Long idEquipo, @RequestParam("nombreUsuario") String nombreUsuario, HttpSession sesion, RedirectAttributes attrRedireccion){
+
+        Usuario jugador = obtenerJugadorSesion(sesion);
+
+        if (jugador == null) {
+            return "redirect:/iniciar-sesion";
+        }
+
+        try {
+            equipoServ.agregarMiembro(idEquipo, nombreUsuario, jugador);
+            attrRedireccion.addFlashAttribute("mensajeExito", "Jugador incorporado al equipo");
+        } catch (IllegalArgumentException e) {
+            attrRedireccion.addFlashAttribute("mensajeError", e.getMessage());
+        }
+
+        return "redirect:/equipos/" + idEquipo;
+
+    }
+    
+    //Remuve algun integrante del equipo, SOLO lo realiza el capitan
+    @PostMapping("/{idEquipo}/miembros/{idMiembro}/remover")
+    public String removerMiembro(@PathVariable("idEquipo") Long idEquipo, @PathVariable("idMiembro") Long idMiembro, HttpSession sesion, RedirectAttributes attrRedireccion){
+
+        Usuario jugador = obtenerJugadorSesion(sesion);
+
+        if (jugador == null) {
+            return "redirect:/iniciar-sesion";
+        }
+
+        try {
+            equipoServ.removerMiembro(idEquipo, idMiembro, jugador);
+            attrRedireccion.addFlashAttribute("mensajeExito", "Integrante removido del equipo");
+        } catch (IllegalArgumentException e) {
+            attrRedireccion.addFlashAttribute("mensajeError", e.getMessage());
+        }
+
+        return "redirect:/equipos/" + idEquipo;
+
+    }
+
+    @PostMapping("/{idEquipo}/eliminar")
+    public String eliminarEquipo(@PathVariable("idEquipo") Long idEquipo, HttpSession sesion, RedirectAttributes attrRedireccion){
+
+        Usuario jugador = obtenerJugadorSesion(sesion);
+
+        if (jugador == null) {
+            return "redirect:/iniciar-sesion";
+        }
+
+        try {
+            equipoServ.eliminarEquipo(idEquipo, jugador);
+            attrRedireccion.addFlashAttribute("mensajeExito", "El equipo ha sido eliminado");
+            return "redirect:/equipos";
+        } catch (IllegalArgumentException e){
+            attrRedireccion.addFlashAttribute("mensajeError", e.getMessage());
+            return "redirect:/equipos/" + idEquipo;
+        }
+
+    }
     
 }

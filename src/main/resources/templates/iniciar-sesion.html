@@ -14,13 +14,11 @@
             <p id="subtitulo-login" class="text-sm text-slate-400 mt-1">Accede con tus credenciales registradas</p>
         </header>
 
-        <!-- Alerta de éxito (tras registro o cierre de sesión) -->
         <div id="alerta-exito-login" th:if="${mensajeExito}"
              class="mb-4 p-3 rounded-lg bg-emerald-900/50 border border-emerald-500 text-emerald-200 text-sm">
             <span th:text="${mensajeExito}"></span>
         </div>
 
-        <!-- Alerta de error de credenciales -->
         <div id="alerta-error-login" th:if="${mensajeError}"
              class="mb-4 p-3 rounded-lg bg-red-900/50 border border-red-500 text-red-200 text-sm">
             <span th:text="${mensajeError}"></span>

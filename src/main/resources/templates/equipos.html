@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Equipos - Gestión de Torneos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col">
+
+    <nav id="nav-equipos" class="bg-slate-800 border-b border-slate-700 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div id="marca-nav-eq" class="flex items-center gap-4">
+            <a id="lnk-inicio-eq" th:href="@{/inicio}" class="text-lg font-bold text-emerald-400 hover:text-emerald-300">
+                Torneos eSports
+            </a>
+            <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-slate-700 text-emerald-300 border border-emerald-500/40">
+                JUGADOR
+            </span>
+        </div>
+
+        <div id="acciones-nav-eq" class="flex items-center gap-4">
+            <a id="lnk-volver-panel" th:href="@{/inicio}" class="text-sm text-slate-300 hover:text-white">
+                Panel Principal
+            </a>
+            <a id="btn-salir-eq" th:href="@{/cerrar-sesion}"
+               class="px-3 py-1.5 text-sm font-medium bg-red-600 hover:bg-red-700 text-white rounded-lg transition">
+                Cerrar sesión
+            </a>
+        </div>
+    </nav>
+
+    <main id="contenedor-equipos" class="flex-1 max-w-5xl w-full mx-auto p-6 space-y-8">
+        <header id="encabezado-equipos">
+            <h1 id="titulo-equipos" class="text-2xl font-bold text-white">Gestión de Equipos</h1>
+            <p id="subtitulo-equipos" class="text-sm text-slate-400 mt-1">
+                Crea tu propia escuadra como capitán o consulta los equipos a los que perteneces.
+            </p>
+        </header>
+
+        <div id="alerta-exito-eq" th:if="${mensajeExito}"
+             class="p-3 rounded-lg bg-emerald-900/50 border border-emerald-500 text-emerald-200 text-sm">
+            <span th:text="${mensajeExito}"></span>
+        </div>
+
+        <div id="alerta-error-eq" th:if="${mensajeError}"
+             class="p-3 rounded-lg bg-red-900/50 border border-red-500 text-red-200 text-sm">
+            <span th:text="${mensajeError}"></span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+            <section id="sec-crear-eq" class="lg:col-span-1 bg-slate-800 border border-slate-700 rounded-xl p-6 h-fit">
+                <h2 id="titulo-crear-eq" class="text-lg font-semibold text-emerald-400 mb-4">Crear Nuevo Equipo</h2>
+
+                <form id="form-crear-eq" th:action="@{/equipos/crear}" th:object="${nuevoEquipo}" method="post" class="space-y-4">
+                    <div>
+                        <label for="inp-nom-eq" class="block text-sm font-medium text-slate-300 mb-1">
+                            Nombre del equipo
+                        </label>
+                        <input id="inp-nom-eq" type="text" th:field="*{nombreEquipo}" required maxlength="80"
+                               placeholder="Ej. Shadow Wolves"
+                               class="w-full px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-slate-100 focus:outline-none focus:border-emerald-400">
+                    </div>
+
+                    <div>
+                        <label for="inp-etq-eq" class="block text-sm font-medium text-slate-300 mb-1">
+                            Etiqueta / Tag (máx. 10 caracteres)
+                        </label>
+                        <input id="inp-etq-eq" type="text" th:field="*{etiqueta}" required maxlength="10"
+                               placeholder="Ej. SHW"
+                               class="w-full px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-slate-100 uppercase focus:outline-none focus:border-emerald-400">
+                    </div>
+
+                    <button id="btn-crear-eq" type="submit"
+                            class="w-full py-2.5 px-4 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-semibold rounded-lg transition">
+                        Crear Equipo
+                    </button>
+                </form>
+            </section>
+
+            <section id="sec-lista-eq" class="lg:col-span-2 bg-slate-800 border border-slate-700 rounded-xl p-6">
+                <h2 id="titulo-lista-eq" class="text-lg font-semibold text-white mb-4">Mis Escuadras</h2>
+
+                <div id="msg-sin-equipos" th:if="${#lists.isEmpty(misMembresias)}"
+                     class="text-center py-8 text-slate-400 text-sm border border-dashed border-slate-700 rounded-lg">
+                    Aún no perteneces a ningún equipo. Crea uno desde el formulario o pídele a un capitán que te agregue.
+                </div>
+
+                <div id="grid-mis-equipos" th:if="${!#lists.isEmpty(misMembresias)}" class="space-y-4">
+                    <article th:each="membresia : ${misMembresias}"
+                             class="p-4 bg-slate-900 border border-slate-700 rounded-lg flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span th:text="'[' + ${membresia.equipo.etiqueta} + ']'"
+                                      class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-500/30">
+                                    [TAG]
+                                </span>
+                                <h3 th:text="${membresia.equipo.nombreEquipo}" class="text-base font-semibold text-white">
+                                    Nombre Equipo
+                                </h3>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-1">
+                                Rol en el equipo:
+                                <strong th:text="${membresia.esCapitan ? 'Capitán' : 'Integrante'}"
+                                        th:classappend="${membresia.esCapitan ? 'text-emerald-400' : 'text-slate-300'}">
+                                </strong>
+                                · Unión: <span th:text="${membresia.fechaUnion}"></span>
+                            </p>
+                        </div>
+
+                        <a th:href="@{/equipos/{id}(id=${membresia.equipo.idEquipo})}"
+                           class="px-3.5 py-2 text-xs font-semibold bg-slate-700 hover:bg-emerald-500 hover:text-slate-950 text-white rounded-lg transition">
+                            Ver / Gestionar
+                        </a>
+                    </article>
+                </div>
+            </section>
+        </div>
+    </main>
+
+</body>
+</html>

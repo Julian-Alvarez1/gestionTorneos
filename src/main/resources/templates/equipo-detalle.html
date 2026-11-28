@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle de Equipo - Gestión de Torneos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col">
+
+    <nav id="nav-det-eq" class="bg-slate-800 border-b border-slate-700 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+            <a id="lnk-inicio-det" th:href="@{/inicio}" class="text-lg font-bold text-emerald-400 hover:text-emerald-300">
+                Torneos eSports
+            </a>
+            <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-slate-700 text-emerald-300 border border-emerald-500/40">
+                JUGADOR
+            </span>
+        </div>
+
+        <div class="flex items-center gap-4">
+            <a id="lnk-volver-eq" th:href="@{/equipos}" class="text-sm text-slate-300 hover:text-white">
+                ← Volver a Mis Equipos
+            </a>
+            <a id="btn-salir-det" th:href="@{/cerrar-sesion}"
+               class="px-3 py-1.5 text-sm font-medium bg-red-600 hover:bg-red-700 text-white rounded-lg transition">
+                Cerrar sesión
+            </a>
+        </div>
+    </nav>
+
+    <main id="contenedor-det-eq" class="flex-1 max-w-5xl w-full mx-auto p-6 space-y-6">
+
+        <header id="encabezado-det-eq" class="bg-slate-800 border border-slate-700 rounded-xl p-6 flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-3">
+                    <span id="badge-etq-det" th:text="'[' + ${equipo.etiqueta} + ']'"
+                          class="px-2.5 py-1 text-sm font-bold rounded bg-emerald-950 text-emerald-400 border border-emerald-500/40">
+                    </span>
+                    <h1 id="titulo-nom-det" th:text="${equipo.nombreEquipo}" class="text-2xl font-bold text-white"></h1>
+                </div>
+                <p class="text-xs text-slate-400 mt-2">
+                    Capitán: <strong th:text="${equipo.capitan.nombreUsuario}" class="text-slate-200"></strong>
+                    · Creado el: <span th:text="${equipo.fechaCreacion}"></span>
+                </p>
+            </div>
+
+            <span id="badge-rol-det" th:text="${esCapitan ? 'Eres el Capitán' : 'Eres Integrante'}"
+                  class="px-3 py-1 text-xs font-semibold rounded-full bg-slate-900 border border-slate-600 text-emerald-300">
+            </span>
+        </header>
+
+        <div id="alerta-exito-det" th:if="${mensajeExito}"
+             class="p-3 rounded-lg bg-emerald-900/50 border border-emerald-500 text-emerald-200 text-sm">
+            <span th:text="${mensajeExito}"></span>
+        </div>
+
+        <div id="alerta-error-det" th:if="${mensajeError}"
+             class="p-3 rounded-lg bg-red-900/50 border border-red-500 text-red-200 text-sm">
+            <span th:text="${mensajeError}"></span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <section id="sec-miembros-eq" class="lg:col-span-2 bg-slate-800 border border-slate-700 rounded-xl p-6">
+                <h2 id="titulo-miembros" class="text-lg font-semibold text-white mb-4">
+                    Integrantes (<span th:text="${#lists.size(miembros)}">0</span>)
+                </h2>
+
+                <form id="form-agregar-miembro" th:if="${esCapitan}"
+                      th:action="@{/equipos/{id}/miembros/agregar(id=${equipo.idEquipo})}" method="post"
+                      class="mb-6 flex flex-col sm:flex-row gap-3">
+                    <input id="inp-nick-miembro" type="text" name="nombreUsuario" required
+                           placeholder="Nickname del jugador a incorporar"
+                           class="flex-1 px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-sm text-slate-100 focus:outline-none focus:border-emerald-400">
+                    <button id="btn-agregar-miembro" type="submit"
+                            class="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-sm font-semibold rounded-lg transition">
+                        Agregar Jugador
+                    </button>
+                </form>
+
+                <div class="overflow-x-auto">
+                    <table id="tbl-miembros" class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-700 text-xs uppercase text-slate-400">
+                                <th class="py-2.5 px-3">Jugador</th>
+                                <th class="py-2.5 px-3">Rol</th>
+                                <th class="py-2.5 px-3">Fecha Unión</th>
+                                <th th:if="${esCapitan}" class="py-2.5 px-3 text-right">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-700/70 text-sm">
+                            <tr th:each="m : ${miembros}">
+                                <td class="py-3 px-3 font-medium text-white" th:text="${m.usuario.nombreUsuario}"></td>
+                                <td class="py-3 px-3">
+                                    <span th:text="${m.esCapitan ? 'Capitán' : 'Miembro'}"
+                                          th:classappend="${m.esCapitan ? 'text-emerald-400 font-semibold' : 'text-slate-300'}">
+                                    </span>
+                                </td>
+                                <td class="py-3 px-3 text-slate-400" th:text="${m.fechaUnion}"></td>
+                                <td th:if="${esCapitan}" class="py-3 px-3 text-right">
+                                    <form th:if="${!m.esCapitan}"
+                                          th:action="@{/equipos/{idEq}/miembros/{idM}/remover(idEq=${equipo.idEquipo}, idM=${m.idMiembro})}"
+                                          method="post" class="inline">
+                                        <button type="submit"
+                                                class="px-2.5 py-1 text-xs bg-red-600/80 hover:bg-red-600 text-white rounded transition">
+                                            Remover
+                                        </button>
+                                    </form>
+                                    <span th:if="${m.esCapitan}" class="text-xs text-slate-500">—</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <aside id="sec-admin-eq" th:if="${esCapitan}" class="lg:col-span-1 space-y-6">
+                <!-- Editar datos -->
+                <div class="bg-slate-800 border border-slate-700 rounded-xl p-6">
+                    <h2 id="titulo-editar-eq" class="text-base font-semibold text-emerald-400 mb-4">Editar Equipo</h2>
+
+                    <form id="form-editar-eq" th:action="@{/equipos/{id}/editar(id=${equipo.idEquipo})}" method="post" class="space-y-4">
+                        <div>
+                            <label for="inp-edit-nom" class="block text-xs font-medium text-slate-300 mb-1">
+                                Nombre del equipo
+                            </label>
+                            <input id="inp-edit-nom" type="text" name="nombreEquipo" th:value="${equipo.nombreEquipo}"
+                                   required maxlength="80"
+                                   class="w-full px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-sm text-slate-100 focus:outline-none focus:border-emerald-400">
+                        </div>
+
+                        <div>
+                            <label for="inp-edit-etq" class="block text-xs font-medium text-slate-300 mb-1">
+                                Etiqueta / Tag
+                            </label>
+                            <input id="inp-edit-etq" type="text" name="etiqueta" th:value="${equipo.etiqueta}"
+                                   required maxlength="10"
+                                   class="w-full px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-sm text-slate-100 uppercase focus:outline-none focus:border-emerald-400">
+                        </div>
+
+                        <button id="btn-guardar-eq" type="submit"
+                                class="w-full py-2 px-4 bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-sm font-semibold rounded-lg transition">
+                            Guardar Cambios
+                        </button>
+                    </form>
+                </div>
+
+                <div class="bg-slate-800 border border-red-900/60 rounded-xl p-6">
+                    <h2 id="titulo-elim-eq" class="text-base font-semibold text-red-400 mb-2">Zona de Peligro</h2>
+                    <p class="text-xs text-slate-400 mb-4">
+                        Al eliminar el equipo se desvincularán todos sus integrantes de forma permanente.
+                    </p>
+                    <form id="form-elim-eq" th:action="@{/equipos/{id}/eliminar(id=${equipo.idEquipo})}" method="post"
+                          onsubmit="return confirm('¿Estás seguro de eliminar este equipo permanentemente?');">
+                        <button id="btn-elim-eq" type="submit"
+                                class="w-full py-2 px-4 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-lg transition">
+                            Eliminar Equipo
+                        </button>
+                    </form>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+</body>
+</html>
