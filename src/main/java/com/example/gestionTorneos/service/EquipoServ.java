@@ -102,9 +102,62 @@ public class EquipoServ {
 
     }
 
+    //Agregan a un jugador al equipo por medio de su nombre de usuario (Nickname)
     @Transactional 
     public void agregarMiembro(Long idEquipo, String nombreUsuarioJugador, Usuario usuarioActual){
-        //CONTINUAR...
+        Equipo equipo = obtenerEquipoPorId(idEquipo);
+        validarEsCapitan(equipo, usuarioActual);
+
+        Usuario jugador = usuarioRepo.findByNombreUsuario(nombreUsuarioJugador.trim()).orElseThrow(() -> new IllegalArgumentException("No se encontro ningun usaurio con ese Nickname"));
+
+        if (!"JUGADOR".equals(jugador.getRol().getNombreRol())) {
+            throw new IllegalArgumentException("Solo se pueden incorporar usuarios con el rol JUGADOR");
+        }
+
+        if (equipoMiembroRepo.existsByEquipoAndUsuario(equipo, jugador)) {
+            throw new IllegalArgumentException("El jugador ya pertenece a este equipo");
+        }
+
+        EquipoMiembro nuevoMiembro = new EquipoMiembro();
+        nuevoMiembro.setEquipo(equipo);
+        nuevoMiembro.setUsuario(jugador);
+        nuevoMiembro.setEsCapitan(false);
+        nuevoMiembro.setFechaUnion(LocalDate.now());
+
+        equipoMiembroRepo.save(nuevoMiembro);
+
+    }
+
+    //Remueve a un intengrante del equipo, no deja remover al capitan
+    @Transactional 
+    public void removerMiembro(Long idEquipo, Long idMiembro, Usuario usuarioActual){
+        
+        Equipo equipo = obtenerEquipoPorId(idEquipo);
+        validarEsCapitan(equipo, usuarioActual);
+
+        EquipoMiembro miembro = equipoMiembroRepo.findById(idMiembro).orElseThrow(() -> new IllegalArgumentException("El integrante no existe en el equipo"));
+
+        if (!miembro.getEquipo().getIdEquipo().equals(equipo.getIdEquipo())) {
+            throw new IllegalArgumentException("El integrante no pertenece a este equipo");
+        }
+
+        if (Boolean.TRUE.equals(miembro.getEsCapitan())) {
+            throw new IllegalArgumentException("No puedes remover al capitan. Si deseas disolver el equipo, usa la opcion eliminar");
+        }
+
+        equipoMiembroRepo.delete(miembro);
+
+    }
+
+    //Elimina el equipo y sus miembros
+    @Transactional 
+    public void  eliminarEquipo(Long idEquipo, Usuario usuarioActual){
+        Equipo equipo = obtenerEquipoPorId(idEquipo);
+        validarEsCapitan(equipo, usuarioActual);
+
+        List<EquipoMiembro> miembros = equipoMiembroRepo.findByEquipo(equipo);
+        equipoMiembroRepo.deleteAll(miembros);
+        equipoRepo.delete(equipo);
     }
 
 }
