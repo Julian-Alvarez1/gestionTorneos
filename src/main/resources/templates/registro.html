@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Jugador - Gestión de Torneos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex items-center justify-center p-4">
+
+    <main id="contenedor-reg" class="w-full max-w-md bg-slate-800 border border-slate-700 rounded-xl shadow-lg p-8">
+        <header id="encabezado-reg" class="text-center mb-6">
+            <h1 id="titulo-reg" class="text-2xl font-bold text-emerald-400">Crear Cuenta</h1>
+            <p id="subtitulo-reg" class="text-sm text-slate-400 mt-1">Plataforma de Gestión de Torneos en Línea</p>
+        </header>
+
+        <!-- Alerta de error de validación -->
+        <div id="alerta-error-reg" th:if="${mensajeError}"
+             class="mb-4 p-3 rounded-lg bg-red-900/50 border border-red-500 text-red-200 text-sm">
+            <span th:text="${mensajeError}"></span>
+        </div>
+
+        <form id="form-reg" th:action="@{/registro}" th:object="${usuario}" method="post" class="space-y-4">
+            <div>
+                <label for="inp-nom-usuario" class="block text-sm font-medium text-slate-300 mb-1">
+                    Nombre de usuario (Nickname)
+                </label>
+                <input id="inp-nom-usuario" type="text" th:field="*{nombreUsuario}" required maxlength="50"
+                       placeholder="Ej. ShadowPlayer"
+                       class="w-full px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-slate-100 focus:outline-none focus:border-emerald-400">
+            </div>
+
+            <div>
+                <label for="inp-correo-reg" class="block text-sm font-medium text-slate-300 mb-1">
+                    Correo electrónico
+                </label>
+                <input id="inp-correo-reg" type="email" th:field="*{correo}" required maxlength="100"
+                       placeholder="jugador@correo.com"
+                       class="w-full px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-slate-100 focus:outline-none focus:border-emerald-400">
+            </div>
+
+            <div>
+                <label for="inp-contra-reg" class="block text-sm font-medium text-slate-300 mb-1">
+                    Contraseña
+                </label>
+                <input id="inp-contra-reg" type="password" th:field="*{contrasena}" required minlength="6"
+                       placeholder="Mínimo 6 caracteres"
+                       class="w-full px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-slate-100 focus:outline-none focus:border-emerald-400">
+            </div>
+
+            <button id="btn-registrar" type="submit"
+                    class="w-full py-2.5 px-4 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-semibold rounded-lg transition">
+                Registrarme como Jugador
+            </button>
+        </form>
+
+        <footer id="pie-reg" class="mt-6 text-center text-sm text-slate-400">
+            ¿Ya tienes una cuenta?
+            <a id="lnk-ir-login" th:href="@{/iniciar-sesion}" class="text-emerald-400 hover:underline font-medium">
+                Inicia sesión aquí
+            </a>
+        </footer>
+    </main>
+
+</body>
+</html>

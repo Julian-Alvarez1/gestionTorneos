@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión - Gestión de Torneos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex items-center justify-center p-4">
+
+    <main id="contenedor-login" class="w-full max-w-md bg-slate-800 border border-slate-700 rounded-xl shadow-lg p-8">
+        <header id="encabezado-login" class="text-center mb-6">
+            <h1 id="titulo-login" class="text-2xl font-bold text-emerald-400">Iniciar Sesión</h1>
+            <p id="subtitulo-login" class="text-sm text-slate-400 mt-1">Accede con tus credenciales registradas</p>
+        </header>
+
+        <!-- Alerta de éxito (tras registro o cierre de sesión) -->
+        <div id="alerta-exito-login" th:if="${mensajeExito}"
+             class="mb-4 p-3 rounded-lg bg-emerald-900/50 border border-emerald-500 text-emerald-200 text-sm">
+            <span th:text="${mensajeExito}"></span>
+        </div>
+
+        <!-- Alerta de error de credenciales -->
+        <div id="alerta-error-login" th:if="${mensajeError}"
+             class="mb-4 p-3 rounded-lg bg-red-900/50 border border-red-500 text-red-200 text-sm">
+            <span th:text="${mensajeError}"></span>
+        </div>
+
+        <form id="form-login" th:action="@{/iniciar-sesion}" method="post" class="space-y-4">
+            <div>
+                <label for="inp-correo-login" class="block text-sm font-medium text-slate-300 mb-1">
+                    Correo electrónico
+                </label>
+                <input id="inp-correo-login" name="correo" type="email" required
+                       placeholder="usuario@correo.com"
+                       class="w-full px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-slate-100 focus:outline-none focus:border-emerald-400">
+            </div>
+
+            <div>
+                <label for="inp-contra-login" class="block text-sm font-medium text-slate-300 mb-1">
+                    Contraseña
+                </label>
+                <input id="inp-contra-login" name="contrasena" type="password" required
+                       placeholder="Ingresa tu contraseña"
+                       class="w-full px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-slate-100 focus:outline-none focus:border-emerald-400">
+            </div>
+
+            <button id="btn-ingresar" type="submit"
+                    class="w-full py-2.5 px-4 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-semibold rounded-lg transition">
+                Ingresar
+            </button>
+        </form>
+
+        <footer id="pie-login" class="mt-6 text-center text-sm text-slate-400">
+            ¿Aún no tienes cuenta?
+            <a id="lnk-ir-registro" th:href="@{/registro}" class="text-emerald-400 hover:underline font-medium">
+                Regístrate aquí
+            </a>
+        </footer>
+    </main>
+
+</body>
+</html>

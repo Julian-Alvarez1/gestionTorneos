@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Principal - Gestión de Torneos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Barra superior de navegación -->
+    <nav id="barra-nav-inicio" class="bg-slate-800 border-b border-slate-700 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div id="marca-sistema" class="flex items-center gap-3">
+            <span class="text-lg font-bold text-emerald-400">Torneos eSports</span>
+            <span id="etiqueta-rol" th:text="${rol}"
+                  class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-slate-700 text-emerald-300 border border-emerald-500/40">
+                ROL
+            </span>
+        </div>
+
+        <div id="info-usuario-nav" class="flex items-center gap-4">
+            <span class="text-sm text-slate-300">
+                Bienvenido, <strong id="txt-nombre-usuario" th:text="${usuario.nombreUsuario}" class="text-white">Usuario</strong>
+            </span>
+            <a id="btn-cerrar-sesion" th:href="@{/cerrar-sesion}"
+               class="px-3 py-1.5 text-sm font-medium bg-red-600 hover:bg-red-700 text-white rounded-lg transition">
+                Cerrar sesión
+            </a>
+        </div>
+    </nav>
+
+    <!-- Contenido principal según el rol en sesión -->
+    <main id="contenedor-panel" class="flex-1 max-w-5xl w-full mx-auto p-6">
+        <header id="encabezado-panel" class="mb-8">
+            <h1 id="titulo-panel" class="text-2xl font-bold text-white">Panel de Control</h1>
+            <p id="desc-panel" class="text-sm text-slate-400 mt-1">
+                Sesión iniciada con el correo <span id="txt-correo-usuario" th:text="${usuario.correo}" class="text-slate-200"></span>.
+            </p>
+        </header>
+
+        <!-- Opciones visibles únicamente para ADMINISTRADOR -->
+        <section id="sec-panel-admin" th:if="${rol == 'ADMINISTRADOR'}" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div id="card-admin-torneos" class="bg-slate-800 border border-slate-700 rounded-xl p-6">
+                <h2 class="text-lg font-semibold text-emerald-400">Gestión de Torneos</h2>
+                <p class="text-sm text-slate-400 mt-2">Configuración de convocatorias, cupos, modalidades y estados de torneo.</p>
+                <span class="inline-block mt-4 text-xs text-slate-500">Disponible en Módulo 3</span>
+            </div>
+
+            <div id="card-admin-inscripciones" class="bg-slate-800 border border-slate-700 rounded-xl p-6">
+                <h2 class="text-lg font-semibold text-emerald-400">Inscripciones y Llaves</h2>
+                <p class="text-sm text-slate-400 mt-2">Aprobación de participantes y generación de enfrentamientos.</p>
+                <span class="inline-block mt-4 text-xs text-slate-500">Disponible en Módulos 4 y 5</span>
+            </div>
+        </section>
+
+        <!-- Opciones visibles únicamente para JUGADOR -->
+        <section id="sec-panel-jugador" th:if="${rol == 'JUGADOR'}" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div id="card-jug-equipos" class="bg-slate-800 border border-slate-700 rounded-xl p-6">
+                <h2 class="text-lg font-semibold text-emerald-400">Mi Equipo</h2>
+                <p class="text-sm text-slate-400 mt-2">Crea tu escuadra competitiva como capitán y gestiona a tus integrantes.</p>
+                <span class="inline-block mt-4 text-xs text-slate-500">Disponible en Módulo 2</span>
+            </div>
+
+            <div id="card-jug-torneos" class="bg-slate-800 border border-slate-700 rounded-xl p-6">
+                <h2 class="text-lg font-semibold text-emerald-400">Torneos Abiertos</h2>
+                <p class="text-sm text-slate-400 mt-2">Consulta convocatorias disponibles e inscríbete individualmente o con tu equipo.</p>
+                <span class="inline-block mt-4 text-xs text-slate-500">Disponible en Módulos 3 y 4</span>
+            </div>
+
+            <div id="card-jug-partidas" class="bg-slate-800 border border-slate-700 rounded-xl p-6">
+                <h2 class="text-lg font-semibold text-emerald-400">Mis Partidas</h2>
+                <p class="text-sm text-slate-400 mt-2">Revisa tus cruces programados y reporta el marcador de tus encuentros.</p>
+                <span class="inline-block mt-4 text-xs text-slate-500">Disponible en Módulo 5</span>
+            </div>
+        </section>
+
+        <!-- Opciones visibles únicamente para ÁRBITRO -->
+        <section id="sec-panel-arbitro" th:if="${rol == 'ÁRBITRO' or rol == 'ARBITRO'}" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div id="card-arb-partidas" class="bg-slate-800 border border-slate-700 rounded-xl p-6">
+                <h2 class="text-lg font-semibold text-emerald-400">Partidas Asignadas</h2>
+                <p class="text-sm text-slate-400 mt-2">Supervisa encuentros, revisa evidencias y valida marcadores oficiales o walkovers.</p>
+                <span class="inline-block mt-4 text-xs text-slate-500">Disponible en Módulo 5</span>
+            </div>
+        </section>
+    </main>
+
+</body>
+</html>
