@@ -50,12 +50,12 @@
 
             <div id="card-admin-inscripciones" class="bg-slate-800 border border-slate-700 rounded-xl p-6">
                 <h2 class="text-lg font-semibold text-emerald-400">Inscripciones y Llaves</h2>
-                <p class="text-sm text-slate-400 mt-2">Aprobación de participantes y generación de enfrentamientos.</p>
-                <span class="inline-block mt-4 text-xs text-slate-500">Disponible en Módulos 4 y 5</span>
+                <p class="text-sm text-slate-400 mt-2">Aprueba participantes desde el detalle de cada torneo y genera enfrentamientos.</p>
+                <span class="inline-block mt-4 text-xs text-slate-500">Llaves disponibles en Módulo 5</span>
             </div>
         </section>
 
-        <section id="sec-panel-jugador" th:if="${rol == 'JUGADOR'}" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <section id="sec-panel-jugador" th:if="${rol == 'JUGADOR'}" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <div id="card-jug-equipos" class="bg-slate-800 border border-slate-700 rounded-xl p-6 flex flex-col justify-between">
                 <div>
                     <h2 class="text-lg font-semibold text-emerald-400">Mi Equipo</h2>
@@ -75,6 +75,17 @@
                 <a id="lnk-jug-torneos" th:href="@{/torneos}"
                    class="mt-4 inline-block text-center py-2 px-4 bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-sm font-semibold rounded-lg transition">
                     Explorar Torneos
+                </a>
+            </div>
+
+            <div id="card-jug-inscripciones" class="bg-slate-800 border border-slate-700 rounded-xl p-6 flex flex-col justify-between">
+                <div>
+                    <h2 class="text-lg font-semibold text-emerald-400">Mis Inscripciones</h2>
+                    <p class="text-sm text-slate-400 mt-2">Revisa el estado de aprobación de tus postulaciones individuales y por equipo.</p>
+                </div>
+                <a id="lnk-jug-inscripciones" th:href="@{/inscripciones/mis-inscripciones}"
+                   class="mt-4 inline-block text-center py-2 px-4 bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-sm font-semibold rounded-lg transition">
+                    Ver Solicitudes
                 </a>
             </div>
 

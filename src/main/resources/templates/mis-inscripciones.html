@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Inscripciones - Gestión de Torneos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col">
+
+    <nav id="nav-mis-inscripciones" class="bg-slate-800 border-b border-slate-700 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+            <a id="lnk-inicio-ins" th:href="@{/inicio}" class="text-lg font-bold text-emerald-400 hover:text-emerald-300">
+                Torneos eSports
+            </a>
+            <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-slate-700 text-emerald-300 border border-emerald-500/40">
+                JUGADOR
+            </span>
+        </div>
+
+        <div class="flex items-center gap-4">
+            <a id="lnk-torneos-ins" th:href="@{/torneos}" class="text-sm text-slate-300 hover:text-white">
+                Explorar Torneos
+            </a>
+            <a id="lnk-panel-ins" th:href="@{/inicio}" class="text-sm text-slate-300 hover:text-white">
+                Panel Principal
+            </a>
+            <a id="btn-salir-ins" th:href="@{/cerrar-sesion}"
+               class="px-3 py-1.5 text-sm font-medium bg-red-600 hover:bg-red-700 text-white rounded-lg transition">
+                Cerrar sesión
+            </a>
+        </div>
+    </nav>
+
+    <main id="contenedor-mis-inscripciones" class="flex-1 max-w-5xl w-full mx-auto p-6 space-y-8">
+        <header>
+            <h1 class="text-2xl font-bold text-white">Mis Inscripciones</h1>
+            <p class="text-sm text-slate-400 mt-1">
+                Consulta el estado de aprobación de tus solicitudes individuales y las de tus equipos.
+            </p>
+        </header>
+
+        <div th:if="${mensajeExito}"
+             class="p-3 rounded-lg bg-emerald-900/50 border border-emerald-500 text-emerald-200 text-sm">
+            <span th:text="${mensajeExito}"></span>
+        </div>
+
+        <div th:if="${mensajeError}"
+             class="p-3 rounded-lg bg-red-900/50 border border-red-500 text-red-200 text-sm">
+            <span th:text="${mensajeError}"></span>
+        </div>
+
+        <section id="sec-ins-individuales" class="bg-slate-800 border border-slate-700 rounded-xl p-6 space-y-4">
+            <h2 class="text-lg font-semibold text-emerald-400">Torneos Individuales (1v1)</h2>
+
+            <div th:if="${#lists.isEmpty(inscripcionesIndividuales)}"
+                 class="text-center py-6 text-sm text-slate-400 border border-dashed border-slate-700 rounded-lg">
+                No tienes inscripciones individuales registradas.
+            </div>
+
+            <div th:if="${!#lists.isEmpty(inscripcionesIndividuales)}" class="space-y-3">
+                <article th:each="ins : ${inscripcionesIndividuales}"
+                         class="p-4 bg-slate-900 border border-slate-700 rounded-lg flex flex-wrap items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                            <span th:text="${ins.torneo.videojuego}"
+                                  class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
+                                Juego
+                            </span>
+                            <h3 th:text="${ins.torneo.titulo}" class="text-base font-semibold text-white">Torneo</h3>
+                        </div>
+                        <p class="text-xs text-slate-400">
+                            Fecha de solicitud: <span th:text="${ins.fechaRegistro}"></span>
+                            · Estado del torneo: <strong th:text="${ins.torneo.estado}" class="text-slate-300"></strong>
+                        </p>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <span th:text="${ins.estadoAprobacion}"
+                              th:classappend="${ins.estadoAprobacion == 'APROBADA' ? 'bg-emerald-950 text-emerald-400 border-emerald-500/40' : (ins.estadoAprobacion == 'PENDIENTE' ? 'bg-amber-950 text-amber-300 border-amber-500/40' : 'bg-red-950 text-red-300 border-red-500/40')}"
+                              class="px-3 py-1 text-xs font-bold rounded-full border">
+                            ESTADO
+                        </span>
+
+                        <a th:href="@{/torneos/{id}(id=${ins.torneo.idTorneo})}"
+                           class="px-3.5 py-1.5 text-xs font-semibold bg-slate-700 hover:bg-emerald-500 hover:text-slate-950 text-white rounded-lg transition">
+                            Ver Torneo
+                        </a>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section id="sec-ins-equipos" class="bg-slate-800 border border-slate-700 rounded-xl p-6 space-y-4">
+            <h2 class="text-lg font-semibold text-emerald-400">Torneos por Equipos</h2>
+
+            <div th:if="${#lists.isEmpty(inscripcionesEquipos)}"
+                 class="text-center py-6 text-sm text-slate-400 border border-dashed border-slate-700 rounded-lg">
+                Ninguno de tus equipos tiene inscripciones registradas en torneos.
+            </div>
+
+            <div th:if="${!#lists.isEmpty(inscripcionesEquipos)}" class="space-y-3">
+                <article th:each="ins : ${inscripcionesEquipos}"
+                         class="p-4 bg-slate-900 border border-slate-700 rounded-lg flex flex-wrap items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span th:text="'[' + ${ins.equipo.etiqueta} + '] ' + ${ins.equipo.nombreEquipo}"
+                                  class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-500/30">
+                                [TAG] Equipo
+                            </span>
+                            <h3 th:text="${ins.torneo.titulo}" class="text-base font-semibold text-white">Torneo</h3>
+                        </div>
+                        <p class="text-xs text-slate-400">
+                            Videojuego: <span th:text="${ins.torneo.videojuego}" class="text-slate-300"></span>
+                            · Fecha de solicitud: <span th:text="${ins.fechaRegistro}"></span>
+                        </p>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <span th:text="${ins.estadoAprobacion}"
+                              th:classappend="${ins.estadoAprobacion == 'APROBADA' ? 'bg-emerald-950 text-emerald-400 border-emerald-500/40' : (ins.estadoAprobacion == 'PENDIENTE' ? 'bg-amber-950 text-amber-300 border-amber-500/40' : 'bg-red-950 text-red-300 border-red-500/40')}"
+                              class="px-3 py-1 text-xs font-bold rounded-full border">
+                            ESTADO
+                        </span>
+
+                        <a th:href="@{/torneos/{id}(id=${ins.torneo.idTorneo})}"
+                           class="px-3.5 py-1.5 text-xs font-semibold bg-slate-700 hover:bg-emerald-500 hover:text-slate-950 text-white rounded-lg transition">
+                            Ver Torneo
+                        </a>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </main>
+
+</body>
+</html>

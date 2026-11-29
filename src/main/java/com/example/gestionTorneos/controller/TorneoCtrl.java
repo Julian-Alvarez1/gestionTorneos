@@ -1,6 +1,7 @@
 package com.example.gestionTorneos.controller;
 
 import java.util.List;
+import java.util.ArrayList;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -12,8 +13,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.example.gestionTorneos.entity.Equipo;
+import com.example.gestionTorneos.entity.EquipoMiembro;
+import com.example.gestionTorneos.entity.Inscripcion;
 import com.example.gestionTorneos.entity.Torneo;
 import com.example.gestionTorneos.entity.Usuario;
+import com.example.gestionTorneos.service.EquipoServ;
+import com.example.gestionTorneos.service.InscripcionServ;
 import com.example.gestionTorneos.service.TorneoServ;
 
 import jakarta.servlet.http.HttpSession;
@@ -23,9 +29,13 @@ import jakarta.servlet.http.HttpSession;
 public class TorneoCtrl {
     
     private final TorneoServ torneoServ;
+    private final InscripcionServ inscripcionServ;
+    private final EquipoServ equipoServ;
 
-    public TorneoCtrl(TorneoServ torneoServ){
+    public TorneoCtrl(TorneoServ torneoServ, InscripcionServ inscripcionServ, EquipoServ equipoServ){
         this.torneoServ = torneoServ;
+        this.inscripcionServ = inscripcionServ;
+        this.equipoServ = equipoServ;
     }
 
     //Recupera el usuario de la sesion actual
@@ -118,6 +128,56 @@ public class TorneoCtrl {
             modelo.addAttribute("rol", rol);
             modelo.addAttribute("torneo", torneo);
             modelo.addAttribute("esCreador", esCreador);
+
+            List<Inscripcion> inscripciones = inscripcionServ.listarInscripcionesPorTorneos(torneo);
+            List<Inscripcion> inscripcionesAprobadas = inscripcionServ.listarInscripcionesAprobadas(torneo);
+            long cuposOcupados = inscripcionServ.contarInscripcionesAprobadas(torneo);
+
+            modelo.addAttribute("inscripciones", inscripciones);
+            modelo.addAttribute("inscripcionesAprobadas", inscripcionesAprobadas);
+            modelo.addAttribute("cuposOcupados", cuposOcupados);
+
+            if ("JUGADOR".equals(rol)) {
+                List<Equipo> misEquiposCapitan = new ArrayList<>();
+                List<EquipoMiembro> membresias = equipoServ.listarEquiposPorUsuarios(usuario);
+
+                for (EquipoMiembro m : membresias) {
+
+                    if (Boolean.TRUE.equals(m.getEsCapitan())) {
+                        misEquiposCapitan.add(m.getEquipo());
+                    }
+
+                }
+
+                modelo.addAttribute("misEquiposCapitan", misEquiposCapitan);
+
+                Inscripcion miInscripcion = null;
+
+                for (Inscripcion ins : inscripciones) {
+
+                    if ("INDIVIDUAL".equals(torneo.getModalidad())
+                            && ins.getUsuario() != null
+                            && ins.getUsuario().getIdUsuario().equals(usuario.getIdUsuario())) {
+                        miInscripcion = ins;
+                        break;
+                    }
+
+                    if ("EQUIPOS".equals(torneo.getModalidad()) && ins.getEquipo() != null) {
+
+                        for (EquipoMiembro m : membresias) {
+                            if (m.getEquipo().getIdEquipo().equals(ins.getEquipo().getIdEquipo())) {
+                                miInscripcion = ins;
+                                break;
+                            }
+                        }
+
+                    }
+
+                }
+
+                modelo.addAttribute("miInscripcion", miInscripcion);
+                
+            }
             
             return "torneo-detalle";
         } catch (IllegalArgumentException e) {

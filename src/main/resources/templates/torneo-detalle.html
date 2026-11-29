@@ -31,7 +31,6 @@
     </nav>
 
     <main id="contenedor-det-torneo" class="flex-1 max-w-6xl w-full mx-auto p-6 space-y-6">
-
         <header id="encabezado-det-torneo" class="bg-slate-800 border border-slate-700 rounded-xl p-6 flex flex-wrap items-center justify-between gap-4">
             <div>
                 <div class="flex flex-wrap items-center gap-2.5 mb-2">
@@ -69,7 +68,6 @@
         </div>
 
         <div th:class="${esCreador ? 'grid grid-cols-1 lg:grid-cols-3 gap-6' : 'space-y-6'}">
-
             <section id="sec-ficha-torneo"
                      th:class="${esCreador ? 'lg:col-span-2 bg-slate-800 border border-slate-700 rounded-xl p-6 space-y-6' : 'bg-slate-800 border border-slate-700 rounded-xl p-6 space-y-6'}">
                 <h2 id="titulo-ficha-torneo" class="text-lg font-semibold text-white">Especificaciones de la Competencia</h2>
@@ -77,17 +75,19 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div class="p-4 bg-slate-900 border border-slate-700 rounded-lg">
                         <span class="block text-xs text-slate-400">Modalidad de Participación</span>
-                        <strong th:text="${torneo.modalidad}" class="text-base text-emerald-400 mt-1 block"></strong>
+                        <strong th:text="${torneo.modalidad}" class="text-base text-emerald-400 mt-1 block">MODALIDAD</strong>
                     </div>
 
                     <div class="p-4 bg-slate-900 border border-slate-700 rounded-lg">
                         <span class="block text-xs text-slate-400">Formato de Llaves</span>
-                        <strong th:text="${torneo.formato}" class="text-base text-white mt-1 block"></strong>
+                        <strong th:text="${torneo.formato}" class="text-base text-white mt-1 block">FORMATO</strong>
                     </div>
 
                     <div class="p-4 bg-slate-900 border border-slate-700 rounded-lg">
-                        <span class="block text-xs text-slate-400">Cupo Máximo</span>
-                        <strong th:text="${torneo.cupoMaximo} + ' participantes'" class="text-base text-white mt-1 block"></strong>
+                        <span class="block text-xs text-slate-400">Cupos Confirmados</span>
+                        <strong class="text-base text-white mt-1 block">
+                            <span th:text="${cuposOcupados}">0</span> / <span th:text="${torneo.cupoMaximo}">16</span> participantes
+                        </strong>
                     </div>
 
                     <div class="p-4 bg-slate-900 border border-slate-700 rounded-lg">
@@ -98,14 +98,191 @@
                     </div>
                 </div>
 
+                <div id="sec-inscripcion-jugador" th:if="${rol == 'JUGADOR'}"
+                     class="p-5 bg-slate-900 border border-slate-700 rounded-xl space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="text-base font-semibold text-emerald-400">Participación en el Torneo</h3>
+                        <a id="lnk-ver-mis-inscripciones" th:href="@{/inscripciones/mis-inscripciones}"
+                           class="text-xs text-slate-300 hover:text-emerald-400 underline">
+                            Ver todas mis inscripciones →
+                        </a>
+                    </div>
+
+                    <div id="box-mi-inscripcion" th:if="${miInscripcion != null}"
+                         class="p-4 bg-slate-800 border border-slate-600 rounded-lg flex flex-wrap items-center justify-between gap-4">
+                        <div class="space-y-1">
+                            <p class="text-sm text-slate-200">
+                                Ya cuentas con una solicitud registrada
+                                <span th:if="${miInscripcion.equipo != null}">
+                                    con la escuadra <strong class="text-emerald-400"
+                                    th:text="'[' + ${miInscripcion.equipo.etiqueta} + '] ' + ${miInscripcion.equipo.nombreEquipo}"></strong>
+                                </span>.
+                            </p>
+                            <p class="text-xs text-slate-400">
+                                Fecha de registro: <span th:text="${miInscripcion.fechaRegistro}"></span>
+                            </p>
+                        </div>
+
+                        <span th:text="${miInscripcion.estadoAprobacion}"
+                              th:classappend="${miInscripcion.estadoAprobacion == 'APROBADA' ? 'bg-emerald-950 text-emerald-400 border-emerald-500/40' : (miInscripcion.estadoAprobacion == 'PENDIENTE' ? 'bg-amber-950 text-amber-300 border-amber-500/40' : 'bg-red-950 text-red-300 border-red-500/40')}"
+                              class="px-3 py-1 text-xs font-bold rounded-full border">
+                            ESTADO
+                        </span>
+                    </div>
+
+                    <div th:if="${miInscripcion == null}">
+                        <div th:if="${torneo.estado != 'ABIERTO'}"
+                             class="p-3 rounded-lg bg-slate-800 border border-slate-700 text-xs text-slate-400">
+                            Este torneo no admite nuevas inscripciones porque su estado actual es <strong th:text="${torneo.estado}"></strong>.
+                        </div>
+
+                        <div th:if="${torneo.estado == 'ABIERTO' and cuposOcupados >= torneo.cupoMaximo}"
+                             class="p-3 rounded-lg bg-amber-950/40 border border-amber-500/40 text-xs text-amber-200">
+                            El torneo ya alcanzó el límite máximo de participantes aprobados.
+                        </div>
+
+                        <form id="form-inscribir-individual"
+                              th:if="${torneo.estado == 'ABIERTO' and cuposOcupados < torneo.cupoMaximo and torneo.modalidad == 'INDIVIDUAL'}"
+                              th:action="@{/inscripciones/torneo/{id}/individual(id=${torneo.idTorneo})}"
+                              method="post" class="flex flex-wrap items-center justify-between gap-4">
+                            <p class="text-xs text-slate-400">
+                                Modalidad 1v1: tu solicitud quedará en estado <strong class="text-slate-200">PENDIENTE</strong> hasta ser validada por el organizador.
+                            </p>
+                            <button id="btn-inscribir-individual" type="submit"
+                                    class="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-sm font-semibold rounded-lg transition">
+                                Inscribirme Individualmente
+                            </button>
+                        </form>
+
+                        <div th:if="${torneo.estado == 'ABIERTO' and cuposOcupados < torneo.cupoMaximo and torneo.modalidad == 'EQUIPOS'}">
+                            <div th:if="${#lists.isEmpty(misEquiposCapitan)}"
+                                 class="p-3 rounded-lg bg-slate-800 border border-slate-700 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-3">
+                                <span>Solo el capitán de un equipo puede inscribir a su escuadra en este torneo.</span>
+                                <a th:href="@{/equipos}" class="text-emerald-400 hover:underline font-semibold">
+                                    Ir a Mis Equipos →
+                                </a>
+                            </div>
+
+                            <form id="form-inscribir-equipo"
+                                  th:if="${!#lists.isEmpty(misEquiposCapitan)}"
+                                  th:action="@{/inscripciones/torneo/{id}/equipo(id=${torneo.idTorneo})}"
+                                  method="post" class="flex flex-col sm:flex-row gap-3">
+                                <select id="sel-equipo-inscripcion" name="idEquipo" required
+                                        class="flex-1 px-3 py-2 bg-slate-800 border border-slate-600 rounded-lg text-sm text-slate-100 focus:outline-none focus:border-emerald-400">
+                                    <option th:each="equipo : ${misEquiposCapitan}"
+                                            th:value="${equipo.idEquipo}"
+                                            th:text="'[' + ${equipo.etiqueta} + '] ' + ${equipo.nombreEquipo}">
+                                        Equipo
+                                    </option>
+                                </select>
+
+                                <button id="btn-inscribir-equipo" type="submit"
+                                        class="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-sm font-semibold rounded-lg transition">
+                                    Inscribir Equipo
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="sec-gestion-inscripciones" th:if="${esCreador}"
+                     class="p-5 bg-slate-900 border border-slate-700 rounded-xl space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-base font-semibold text-emerald-400">Solicitudes de Inscripción</h3>
+                        <span class="text-xs text-slate-400">
+                            Total recibidas: <strong th:text="${#lists.size(inscripciones)}" class="text-slate-200">0</strong>
+                        </span>
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(inscripciones)}"
+                         class="text-center py-6 text-xs text-slate-400 border border-dashed border-slate-700 rounded-lg">
+                        Aún no se han recibido solicitudes de inscripción para este torneo.
+                    </div>
+
+                    <div th:if="${!#lists.isEmpty(inscripciones)}" class="overflow-x-auto">
+                        <table id="tbl-inscripciones-admin" class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-700 text-xs uppercase text-slate-400">
+                                    <th class="py-2.5 px-3">Participante</th>
+                                    <th class="py-2.5 px-3">Registro</th>
+                                    <th class="py-2.5 px-3">Estado</th>
+                                    <th class="py-2.5 px-3 text-right">Dictamen</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800 text-sm">
+                                <tr th:each="ins : ${inscripciones}">
+                                    <td class="py-3 px-3">
+                                        <div th:if="${ins.equipo != null}">
+                                            <span class="font-semibold text-white"
+                                                  th:text="'[' + ${ins.equipo.etiqueta} + '] ' + ${ins.equipo.nombreEquipo}"></span>
+                                            <span class="block text-xs text-slate-400"
+                                                  th:text="'Capitán: ' + ${ins.usuario.nombreUsuario}"></span>
+                                        </div>
+                                        <div th:if="${ins.equipo == null}">
+                                            <span class="font-semibold text-white" th:text="${ins.usuario.nombreUsuario}"></span>
+                                            <span class="block text-xs text-slate-400" th:text="${ins.usuario.correo}"></span>
+                                        </div>
+                                    </td>
+
+                                    <td class="py-3 px-3 text-xs text-slate-400" th:text="${ins.fechaRegistro}"></td>
+
+                                    <td class="py-3 px-3">
+                                        <span th:text="${ins.estadoAprobacion}"
+                                              th:classappend="${ins.estadoAprobacion == 'APROBADA' ? 'bg-emerald-950 text-emerald-400 border-emerald-500/40' : (ins.estadoAprobacion == 'PENDIENTE' ? 'bg-amber-950 text-amber-300 border-amber-500/40' : 'bg-red-950 text-red-300 border-red-500/40')}"
+                                              class="px-2.5 py-0.5 text-xs font-bold rounded-full border">
+                                            ESTADO
+                                        </span>
+                                    </td>
+
+                                    <td class="py-3 px-3 text-right">
+                                        <form th:action="@{/inscripciones/{id}/estado(id=${ins.idInscripcion})}"
+                                              method="post" class="inline-flex items-center gap-2">
+                                            <input type="hidden" name="idTorneo" th:value="${torneo.idTorneo}">
+
+                                            <button type="submit" name="nuevoEstado" value="APROBADA"
+                                                    th:if="${ins.estadoAprobacion != 'APROBADA'}"
+                                                    class="px-2.5 py-1 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-slate-950 rounded transition">
+                                                Aprobar
+                                            </button>
+
+                                            <button type="submit" name="nuevoEstado" value="RECHAZADA"
+                                                    th:if="${ins.estadoAprobacion != 'RECHAZADA'}"
+                                                    class="px-2.5 py-1 text-xs font-semibold bg-red-600/80 hover:bg-red-600 text-white rounded transition">
+                                                Rechazar
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="sec-participantes-aprobados" class="p-5 bg-slate-900 border border-slate-700 rounded-xl space-y-3">
+                    <h3 class="text-base font-semibold text-white">
+                        Competidores Confirmados (<span th:text="${cuposOcupados}">0</span>/<span th:text="${torneo.cupoMaximo}">16</span>)
+                    </h3>
+
+                    <div th:if="${#lists.isEmpty(inscripcionesAprobadas)}" class="text-xs text-slate-400">
+                        Todavía no hay competidores aprobados en este torneo.
+                    </div>
+
+                    <div th:if="${!#lists.isEmpty(inscripcionesAprobadas)}" class="flex flex-wrap gap-2">
+                        <span th:each="aprobada : ${inscripcionesAprobadas}"
+                              class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 border border-emerald-500/30 text-emerald-300"
+                              th:text="${aprobada.equipo != null ? '[' + aprobada.equipo.etiqueta + '] ' + aprobada.equipo.nombreEquipo : aprobada.usuario.nombreUsuario}">
+                            Participante
+                        </span>
+                    </div>
+                </div>
+
                 <div class="p-4 bg-slate-900/70 border border-dashed border-slate-700 rounded-lg text-xs text-slate-400 space-y-1">
-                    <p class="font-semibold text-slate-300">Inscripciones y Enfrentamientos</p>
-                    <p>La gestión de solicitudes de inscripción (Módulo 4) y el cuadro de partidas (Módulo 5) se habilitarán sobre esta convocatoria.</p>
+                    <p class="font-semibold text-slate-300">Cuadro de Enfrentamientos</p>
+                    <p>El sorteo de llaves y reporte de resultados (Módulo 5) se generará a partir de los competidores confirmados.</p>
                 </div>
             </section>
 
             <aside id="sec-admin-torneo" th:if="${esCreador}" class="lg:col-span-1 space-y-6">
-
                 <div class="bg-slate-800 border border-slate-700 rounded-xl p-6">
                     <h2 id="titulo-estado-torneo" class="text-base font-semibold text-emerald-400 mb-3">Estado Operativo</h2>
                     <p class="text-xs text-slate-400 mb-4">
