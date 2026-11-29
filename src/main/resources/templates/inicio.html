@@ -37,10 +37,15 @@
         </header>
 
         <section id="sec-panel-admin" th:if="${rol == 'ADMINISTRADOR'}" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div id="card-admin-torneos" class="bg-slate-800 border border-slate-700 rounded-xl p-6">
-                <h2 class="text-lg font-semibold text-emerald-400">Gestión de Torneos</h2>
-                <p class="text-sm text-slate-400 mt-2">Configuración de convocatorias, cupos, modalidades y estados de torneo.</p>
-                <span class="inline-block mt-4 text-xs text-slate-500">Disponible en Módulo 3</span>
+            <div id="card-admin-torneos" class="bg-slate-800 border border-slate-700 rounded-xl p-6 flex flex-col justify-between">
+                <div>
+                    <h2 class="text-lg font-semibold text-emerald-400">Gestión de Torneos</h2>
+                    <p class="text-sm text-slate-400 mt-2">Configuración de convocatorias, cupos, modalidades y estados de torneo.</p>
+                </div>
+                <a id="lnk-admin-torneos" th:href="@{/torneos}"
+                   class="mt-4 inline-block text-center py-2 px-4 bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-sm font-semibold rounded-lg transition">
+                    Gestionar Torneos
+                </a>
             </div>
 
             <div id="card-admin-inscripciones" class="bg-slate-800 border border-slate-700 rounded-xl p-6">
@@ -62,10 +67,15 @@
                 </a>
             </div>
 
-            <div id="card-jug-torneos" class="bg-slate-800 border border-slate-700 rounded-xl p-6">
-                <h2 class="text-lg font-semibold text-emerald-400">Torneos Abiertos</h2>
-                <p class="text-sm text-slate-400 mt-2">Consulta convocatorias disponibles e inscríbete individualmente o con tu equipo.</p>
-                <span class="inline-block mt-4 text-xs text-slate-500">Disponible en Módulos 3 y 4</span>
+            <div id="card-jug-torneos" class="bg-slate-800 border border-slate-700 rounded-xl p-6 flex flex-col justify-between">
+                <div>
+                    <h2 class="text-lg font-semibold text-emerald-400">Torneos Abiertos</h2>
+                    <p class="text-sm text-slate-400 mt-2">Consulta convocatorias disponibles e inscríbete individualmente o con tu equipo.</p>
+                </div>
+                <a id="lnk-jug-torneos" th:href="@{/torneos}"
+                   class="mt-4 inline-block text-center py-2 px-4 bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-sm font-semibold rounded-lg transition">
+                    Explorar Torneos
+                </a>
             </div>
 
             <div id="card-jug-partidas" class="bg-slate-800 border border-slate-700 rounded-xl p-6">

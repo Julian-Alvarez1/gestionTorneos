@@ -12,4 +12,7 @@ public interface TorneoRepository extends JpaRepository<Torneo, Long> {
     List<Torneo> findByAdministrador(Usuario administrador);
 
     List<Torneo> findByEstado(String estado);
+
+    List<Torneo> findAllByOrderByFechaInicio();
+
 }

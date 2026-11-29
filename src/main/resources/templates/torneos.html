@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Torneos - Gestión de Torneos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col">
+
+    <nav id="nav-torneos" class="bg-slate-800 border-b border-slate-700 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div id="marca-nav-torneos" class="flex items-center gap-4">
+            <a id="lnk-inicio-torneos" th:href="@{/inicio}" class="text-lg font-bold text-emerald-400 hover:text-emerald-300">
+                Torneos eSports
+            </a>
+            <span id="badge-rol-torneos" th:text="${rol}"
+                  class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-slate-700 text-emerald-300 border border-emerald-500/40">
+                ROL
+            </span>
+        </div>
+
+        <div id="acciones-nav-torneos" class="flex items-center gap-4">
+            <a id="lnk-volver-panel-torneos" th:href="@{/inicio}" class="text-sm text-slate-300 hover:text-white">
+                Panel Principal
+            </a>
+            <a id="btn-salir-torneos" th:href="@{/cerrar-sesion}"
+               class="px-3 py-1.5 text-sm font-medium bg-red-600 hover:bg-red-700 text-white rounded-lg transition">
+                Cerrar sesión
+            </a>
+        </div>
+    </nav>
+
+    <main id="contenedor-torneos" class="flex-1 max-w-6xl w-full mx-auto p-6 space-y-8">
+        <header id="encabezado-torneos">
+            <h1 id="titulo-torneos" class="text-2xl font-bold text-white"
+                th:text="${rol == 'ADMINISTRADOR' ? 'Gestión de Torneos' : 'Convocatorias Abiertas'}">
+                Torneos
+            </h1>
+            <p id="subtitulo-torneos" class="text-sm text-slate-400 mt-1"
+               th:text="${rol == 'ADMINISTRADOR' ? 'Crea nuevas convocatorias y administra el estado de tus torneos.' : 'Explora los torneos disponibles y revisa sus requisitos de participación.'}">
+            </p>
+        </header>
+
+        <div id="alerta-exito-torneos" th:if="${mensajeExito}"
+             class="p-3 rounded-lg bg-emerald-900/50 border border-emerald-500 text-emerald-200 text-sm">
+            <span th:text="${mensajeExito}"></span>
+        </div>
+
+        <div id="alerta-error-torneos" th:if="${mensajeError}"
+             class="p-3 rounded-lg bg-red-900/50 border border-red-500 text-red-200 text-sm">
+            <span th:text="${mensajeError}"></span>
+        </div>
+
+        <div th:class="${rol == 'ADMINISTRADOR' ? 'grid grid-cols-1 lg:grid-cols-3 gap-8' : 'space-y-6'}">
+
+            <section id="sec-crear-torneo" th:if="${rol == 'ADMINISTRADOR'}"
+                     class="lg:col-span-1 bg-slate-800 border border-slate-700 rounded-xl p-6 h-fit">
+                <h2 id="titulo-crear-torneo" class="text-lg font-semibold text-emerald-400 mb-4">Nueva Convocatoria</h2>
+
+                <form id="form-crear-torneo" th:action="@{/torneos/crear}" th:object="${nuevoTorneo}" method="post" class="space-y-4">
+                    <div>
+                        <label for="inp-titulo-torneo" class="block text-sm font-medium text-slate-300 mb-1">
+                            Título del torneo
+                        </label>
+                        <input id="inp-titulo-torneo" type="text" th:field="*{titulo}" required maxlength="120"
+                               placeholder="Ej. Copa Apertura Valorant 2026"
+                               class="w-full px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-sm text-slate-100 focus:outline-none focus:border-emerald-400">
+                    </div>
+
+                    <div>
+                        <label for="inp-videojuego-torneo" class="block text-sm font-medium text-slate-300 mb-1">
+                            Videojuego
+                        </label>
+                        <input id="inp-videojuego-torneo" type="text" th:field="*{videojuego}" required maxlength="80"
+                               placeholder="Ej. Valorant, League of Legends, EA FC"
+                               class="w-full px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-sm text-slate-100 focus:outline-none focus:border-emerald-400">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="sel-modalidad-torneo" class="block text-sm font-medium text-slate-300 mb-1">
+                                Modalidad
+                            </label>
+                            <select id="sel-modalidad-torneo" th:field="*{modalidad}" required
+                                    class="w-full px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-sm text-slate-100 focus:outline-none focus:border-emerald-400">
+                                <option value="INDIVIDUAL">Individual (1v1)</option>
+                                <option value="EQUIPOS">Por Equipos</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="sel-formato-torneo" class="block text-sm font-medium text-slate-300 mb-1">
+                                Formato
+                            </label>
+                            <select id="sel-formato-torneo" th:field="*{formato}" required
+                                    class="w-full px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-sm text-slate-100 focus:outline-none focus:border-emerald-400">
+                                <option value="ELIMINACION_DIRECTA">Eliminación Directa</option>
+                                <option value="DOBLE_ELIMINACION">Doble Eliminación</option>
+                                <option value="LIGA">Liga / Round Robin</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="inp-cupo-torneo" class="block text-sm font-medium text-slate-300 mb-1">
+                            Cupo máximo de participantes
+                        </label>
+                        <input id="inp-cupo-torneo" type="number" th:field="*{cupoMaximo}" required min="2" max="128"
+                               placeholder="Ej. 16"
+                               class="w-full px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-sm text-slate-100 focus:outline-none focus:border-emerald-400">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="inp-inicio-torneo" class="block text-sm font-medium text-slate-300 mb-1">
+                                Fecha de inicio
+                            </label>
+                            <input id="inp-inicio-torneo" type="date" th:field="*{fechaInicio}" required
+                                   class="w-full px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-sm text-slate-100 focus:outline-none focus:border-emerald-400">
+                        </div>
+
+                        <div>
+                            <label for="inp-fin-torneo" class="block text-sm font-medium text-slate-300 mb-1">
+                                Fecha de cierre
+                            </label>
+                            <input id="inp-fin-torneo" type="date" th:field="*{fechaFin}" required
+                                   class="w-full px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-sm text-slate-100 focus:outline-none focus:border-emerald-400">
+                        </div>
+                    </div>
+
+                    <button id="btn-crear-torneo" type="submit"
+                            class="w-full py-2.5 px-4 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-semibold rounded-lg transition">
+                        Publicar Torneo
+                    </button>
+                </form>
+            </section>
+
+            <section id="sec-lista-torneos"
+                     th:class="${rol == 'ADMINISTRADOR' ? 'lg:col-span-2 bg-slate-800 border border-slate-700 rounded-xl p-6' : 'bg-slate-800 border border-slate-700 rounded-xl p-6'}">
+                <h2 id="titulo-lista-torneos" class="text-lg font-semibold text-white mb-4"
+                    th:text="${rol == 'ADMINISTRADOR' ? 'Mis Torneos Registrados' : 'Torneos Disponibles'}">
+                    Listado de Torneos
+                </h2>
+
+                <div id="msg-sin-torneos" th:if="${#lists.isEmpty(torneos)}"
+                     class="text-center py-10 text-slate-400 text-sm border border-dashed border-slate-700 rounded-lg">
+                    No hay torneos registrados para mostrar en este momento.
+                </div>
+
+                <div id="grid-torneos" th:if="${!#lists.isEmpty(torneos)}" class="space-y-4">
+                    <article th:each="t : ${torneos}"
+                             class="p-5 bg-slate-900 border border-slate-700 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="space-y-1.5">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span th:text="${t.estado}"
+                                      th:classappend="${t.estado == 'ABIERTO' ? 'bg-emerald-950 text-emerald-400 border-emerald-500/40' : (t.estado == 'EN_CURSO' ? 'bg-amber-950 text-amber-300 border-amber-500/40' : (t.estado == 'FINALIZADO' ? 'bg-slate-800 text-slate-300 border-slate-600' : 'bg-red-950 text-red-300 border-red-500/40'))}"
+                                      class="text-xs font-bold px-2.5 py-0.5 rounded-full border">
+                                    ESTADO
+                                </span>
+                                <span th:text="${t.videojuego}"
+                                      class="text-xs font-medium px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
+                                    Juego
+                                </span>
+                            </div>
+
+                            <h3 th:text="${t.titulo}" class="text-lg font-semibold text-white">Título del Torneo</h3>
+
+                            <p class="text-xs text-slate-400">
+                                Modalidad: <strong th:text="${t.modalidad}" class="text-slate-200"></strong>
+                                · Formato: <strong th:text="${t.formato}" class="text-slate-200"></strong>
+                                · Cupo: <strong th:text="${t.cupoMaximo}" class="text-slate-200"></strong>
+                            </p>
+
+                            <p class="text-xs text-slate-400">
+                                Fechas: <span th:text="${t.fechaInicio}"></span> al <span th:text="${t.fechaFin}"></span>
+                                · Organizador: <span th:text="${t.administrador.nombreUsuario}" class="text-slate-300"></span>
+                            </p>
+                        </div>
+
+                        <a th:href="@{/torneos/{id}(id=${t.idTorneo})}"
+                           class="shrink-0 text-center px-4 py-2 text-xs font-semibold bg-slate-700 hover:bg-emerald-500 hover:text-slate-950 text-white rounded-lg transition">
+                            <span th:text="${rol == 'ADMINISTRADOR' ? 'Gestionar Torneo' : 'Ver Detalle'}">Ver Detalle</span>
+                        </a>
+                    </article>
+                </div>
+            </section>
+        </div>
+    </main>
+
+</body>
+</html>
