@@ -16,10 +16,12 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.example.gestionTorneos.entity.Equipo;
 import com.example.gestionTorneos.entity.EquipoMiembro;
 import com.example.gestionTorneos.entity.Inscripcion;
+import com.example.gestionTorneos.entity.Partida;
 import com.example.gestionTorneos.entity.Torneo;
 import com.example.gestionTorneos.entity.Usuario;
 import com.example.gestionTorneos.service.EquipoServ;
 import com.example.gestionTorneos.service.InscripcionServ;
+import com.example.gestionTorneos.service.PartidaServ;
 import com.example.gestionTorneos.service.TorneoServ;
 
 import jakarta.servlet.http.HttpSession;
@@ -31,11 +33,13 @@ public class TorneoCtrl {
     private final TorneoServ torneoServ;
     private final InscripcionServ inscripcionServ;
     private final EquipoServ equipoServ;
+    private final PartidaServ partidaServ;
 
-    public TorneoCtrl(TorneoServ torneoServ, InscripcionServ inscripcionServ, EquipoServ equipoServ){
+    public TorneoCtrl(TorneoServ torneoServ, InscripcionServ inscripcionServ, EquipoServ equipoServ, PartidaServ partidaServ){
         this.torneoServ = torneoServ;
         this.inscripcionServ = inscripcionServ;
         this.equipoServ = equipoServ;
+        this.partidaServ = partidaServ;
     }
 
     //Recupera el usuario de la sesion actual
@@ -178,8 +182,32 @@ public class TorneoCtrl {
                 modelo.addAttribute("miInscripcion", miInscripcion);
                 
             }
+
+            List<Partida> partidas = partidaServ.listaPartidasPorTorneo(torneo);
+            modelo.addAttribute("partidas", partidas);
+
+            if (esCreador) {
+                modelo.addAttribute("arbitrosDisponibles", partidaServ.listarArbitrosDisponibles());
+            }
+
+            if ("JUGADOR".equals(rol)) {
+                
+                List<Long> misPartidasIds = new ArrayList<>();
+                
+                for (Partida p : partidas) {
+                    
+                    if (partidaServ.esParticipanteDePartida(p, usuario)) {
+                        misPartidasIds.add(p.getIdPartida());
+                    }
+
+                }
+
+                modelo.addAttribute("misPartidasIds", misPartidasIds);
+
+            }
             
             return "torneo-detalle";
+            
         } catch (IllegalArgumentException e) {
             attrRedireccion.addFlashAttribute("mensajeError", e.getMessage());
             return "redirect:/torneos";

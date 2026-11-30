@@ -276,9 +276,225 @@
                     </div>
                 </div>
 
-                <div class="p-4 bg-slate-900/70 border border-dashed border-slate-700 rounded-lg text-xs text-slate-400 space-y-1">
-                    <p class="font-semibold text-slate-300">Cuadro de Enfrentamientos</p>
-                    <p>El sorteo de llaves y reporte de resultados (Módulo 5) se generará a partir de los competidores confirmados.</p>
+                <div id="sec-cuadro-enfrentamientos" class="p-5 bg-slate-900 border border-slate-700 rounded-xl space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-base font-semibold text-emerald-400">Cuadro de Enfrentamientos</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">
+                                Cruces generados, programación de rondas y marcadores oficiales.
+                            </p>
+                        </div>
+
+                        <div th:if="${esCreador}" class="flex flex-wrap items-center gap-2">
+                            <form th:if="${#lists.isEmpty(partidas) and cuposOcupados >= 2 and torneo.estado != 'FINALIZADO' and torneo.estado != 'CANCELADO'}"
+                                  th:action="@{/partidas/torneo/{id}/generar(id=${torneo.idTorneo})}"
+                                  method="post">
+                                <button id="btn-generar-partidas" type="submit"
+                                        class="px-3.5 py-2 bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-semibold rounded-lg transition">
+                                    Generar Enfrentamientos
+                                </button>
+                            </form>
+
+                            <form th:if="${!#lists.isEmpty(partidas) and torneo.formato != 'LIGA' and torneo.estado == 'EN_CURSO'}"
+                                  th:action="@{/partidas/torneo/{id}/siguiente-ronda(id=${torneo.idTorneo})}"
+                                  method="post">
+                                <button id="btn-siguiente-ronda" type="submit"
+                                        class="px-3.5 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-semibold rounded-lg transition">
+                                    Generar Siguiente Ronda
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(partidas)}"
+                         class="text-center py-6 text-xs text-slate-400 border border-dashed border-slate-700 rounded-lg">
+                        Todavía no se han generado partidas para este torneo. Se requieren al menos 2 competidores aprobados.
+                    </div>
+
+                    <div th:if="${!#lists.isEmpty(partidas)}" class="space-y-4">
+                        <article th:each="p : ${partidas}"
+                                 class="p-4 bg-slate-800 border border-slate-700 rounded-xl space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-2.5">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="text-xs font-bold px-2.5 py-0.5 rounded bg-slate-900 text-emerald-300 border border-slate-700"
+                                          th:text="'Ronda ' + ${p.numeroRonda}">
+                                        Ronda
+                                    </span>
+                                    <span class="text-xs text-slate-400"
+                                          th:text="'Partida #' + ${p.idPartida}">
+                                        #1
+                                    </span>
+                                    <span class="text-xs text-slate-400"
+                                          th:if="${p.fechaHoraProgramada != null}"
+                                          th:text="'· ' + ${#temporals.format(p.fechaHoraProgramada, 'dd/MM/yyyy HH:mm')}">
+                                        Fecha
+                                    </span>
+                                </div>
+
+                                <div class="flex items-center gap-2.5">
+                                    <span class="text-xs text-slate-400">
+                                        Árbitro: <strong class="text-slate-200" th:text="${p.arbitro != null ? p.arbitro.nombreUsuario : 'Sin asignar'}"></strong>
+                                    </span>
+                                    <span th:text="${p.estadoPartida}"
+                                          th:classappend="${p.estadoPartida == 'FINALIZADA' ? 'bg-emerald-950 text-emerald-400 border-emerald-500/40' : (p.estadoPartida == 'REPORTADA' ? 'bg-amber-950 text-amber-300 border-amber-500/40' : 'bg-slate-900 text-slate-300 border-slate-600')}"
+                                          class="px-2.5 py-0.5 text-xs font-bold rounded-full border">
+                                        ESTADO
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 items-center gap-3 py-1">
+                                <div class="text-center sm:text-right">
+                                    <strong class="text-sm text-white"
+                                            th:text="${p.competidorLocal.equipo != null ? '[' + p.competidorLocal.equipo.etiqueta + '] ' + p.competidorLocal.equipo.nombreEquipo : p.competidorLocal.usuario.nombreUsuario}">
+                                        Local
+                                    </strong>
+                                </div>
+
+                                <div class="text-center">
+                                    <div class="inline-flex items-center gap-2.5 px-3.5 py-1 rounded-lg bg-slate-900 border border-slate-700">
+                                        <span class="text-base font-bold text-emerald-400"
+                                              th:text="${p.puntajeLocal != null ? p.puntajeLocal : '-'}">-</span>
+                                        <span class="text-xs text-slate-400">VS</span>
+                                        <span class="text-base font-bold text-emerald-400"
+                                              th:text="${p.puntajeVisitante != null ? p.puntajeVisitante : '-'}">-</span>
+                                    </div>
+                                    <span th:if="${p.ganador != null}"
+                                          class="block text-xs text-emerald-400 font-medium mt-1"
+                                          th:text="'Ganador: ' + (${p.ganador.equipo != null ? '[' + p.ganador.equipo.etiqueta + '] ' + p.ganador.equipo.nombreEquipo : p.ganador.usuario.nombreUsuario})">
+                                    </span>
+                                </div>
+
+                                <div class="text-center sm:text-left">
+                                    <strong class="text-sm text-white"
+                                            th:text="${p.competidorVisitante.equipo != null ? '[' + p.competidorVisitante.equipo.etiqueta + '] ' + p.competidorVisitante.equipo.nombreEquipo : p.competidorVisitante.usuario.nombreUsuario}">
+                                        Visitante
+                                    </strong>
+                                </div>
+                            </div>
+
+                            <div th:if="${p.evidenciaUrl != null and !#strings.isEmpty(p.evidenciaUrl)}" class="text-xs text-slate-400">
+                                Evidencia:
+                                <a th:href="${p.evidenciaUrl}" target="_blank" rel="noopener noreferrer"
+                                   th:text="${p.evidenciaUrl}" class="text-emerald-400 hover:underline break-all"></a>
+                            </div>
+
+                            <form th:if="${rol == 'JUGADOR' and misPartidasIds != null and #lists.contains(misPartidasIds, p.idPartida) and p.estadoPartida != 'FINALIZADA'}"
+                                  th:action="@{/partidas/{id}/reportar(id=${p.idPartida})}"
+                                  method="post"
+                                  class="pt-3 border-t border-slate-700 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                                <input type="hidden" name="origen" value="torneo">
+
+                                <div class="sm:col-span-2">
+                                    <label class="block text-xs text-slate-400 mb-1">Local</label>
+                                    <input type="number" name="puntajeLocal" min="0" required
+                                           th:value="${p.puntajeLocal}"
+                                           class="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-600 rounded-lg text-xs text-slate-100 focus:outline-none focus:border-emerald-400">
+                                </div>
+
+                                <div class="sm:col-span-2">
+                                    <label class="block text-xs text-slate-400 mb-1">Visitante</label>
+                                    <input type="number" name="puntajeVisitante" min="0" required
+                                           th:value="${p.puntajeVisitante}"
+                                           class="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-600 rounded-lg text-xs text-slate-100 focus:outline-none focus:border-emerald-400">
+                                </div>
+
+                                <div class="sm:col-span-5">
+                                    <label class="block text-xs text-slate-400 mb-1">URL Evidencia</label>
+                                    <input type="url" name="evidenciaUrl" maxlength="255"
+                                           th:value="${p.evidenciaUrl}"
+                                           placeholder="https://..."
+                                           class="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-600 rounded-lg text-xs text-slate-100 focus:outline-none focus:border-emerald-400">
+                                </div>
+
+                                <div class="sm:col-span-3">
+                                    <button type="submit"
+                                            class="w-full py-1.5 px-3 bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-semibold rounded-lg transition">
+                                        Reportar Resultado
+                                    </button>
+                                </div>
+                            </form>
+
+                            <div th:if="${esCreador}" class="pt-3 border-t border-slate-700 space-y-3">
+                                <form th:action="@{/partidas/{id}/asignar(id=${p.idPartida})}"
+                                      method="post"
+                                      class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                                    <input type="hidden" name="idTorneo" th:value="${torneo.idTorneo}">
+
+                                    <div class="sm:col-span-5">
+                                        <label class="block text-xs text-slate-400 mb-1">Asignar Árbitro</label>
+                                        <select name="idArbitro"
+                                                class="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-600 rounded-lg text-xs text-slate-100 focus:outline-none focus:border-emerald-400">
+                                            <option value="">Sin árbitro asignado</option>
+                                            <option th:each="arb : ${arbitrosDisponibles}"
+                                                    th:value="${arb.idUsuario}"
+                                                    th:selected="${p.arbitro != null and p.arbitro.idUsuario == arb.idUsuario}"
+                                                    th:text="${arb.nombreUsuario}">
+                                                Árbitro
+                                            </option>
+                                        </select>
+                                    </div>
+
+                                    <div class="sm:col-span-4">
+                                        <label class="block text-xs text-slate-400 mb-1">Fecha y Hora</label>
+                                        <input type="datetime-local" name="fechaHoraProgramada"
+                                               th:value="${p.fechaHoraProgramada != null ? #temporals.format(p.fechaHoraProgramada, 'yyyy-MM-dd''T''HH:mm') : ''}"
+                                               class="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-600 rounded-lg text-xs text-slate-100 focus:outline-none focus:border-emerald-400">
+                                    </div>
+
+                                    <div class="sm:col-span-3">
+                                        <button type="submit"
+                                                class="w-full py-1.5 px-3 bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold rounded-lg transition">
+                                            Guardar Horario
+                                        </button>
+                                    </div>
+                                </form>
+
+                                <form th:action="@{/partidas/{id}/validar(id=${p.idPartida})}"
+                                      method="post"
+                                      class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                                    <input type="hidden" name="origen" value="torneo">
+
+                                    <div class="sm:col-span-2">
+                                        <label class="block text-xs text-slate-400 mb-1">Oficial Local</label>
+                                        <input type="number" name="puntajeLocal" min="0" required
+                                               th:value="${p.puntajeLocal != null ? p.puntajeLocal : 0}"
+                                               class="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-600 rounded-lg text-xs text-slate-100 focus:outline-none focus:border-emerald-400">
+                                    </div>
+
+                                    <div class="sm:col-span-2">
+                                        <label class="block text-xs text-slate-400 mb-1">Oficial Visitante</label>
+                                        <input type="number" name="puntajeVisitante" min="0" required
+                                               th:value="${p.puntajeVisitante != null ? p.puntajeVisitante : 0}"
+                                               class="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-600 rounded-lg text-xs text-slate-100 focus:outline-none focus:border-emerald-400">
+                                    </div>
+
+                                    <div class="sm:col-span-5">
+                                        <label class="block text-xs text-slate-400 mb-1">Desempate / Walkover</label>
+                                        <select name="idGanadorForzado"
+                                                class="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-600 rounded-lg text-xs text-slate-100 focus:outline-none focus:border-emerald-400">
+                                            <option value="">Automático según marcador</option>
+                                            <option th:value="${p.competidorLocal.idInscripcion}"
+                                                    th:text="'Ganador: ' + (${p.competidorLocal.equipo != null ? '[' + p.competidorLocal.equipo.etiqueta + '] ' + p.competidorLocal.equipo.nombreEquipo : p.competidorLocal.usuario.nombreUsuario})">
+                                                Local
+                                            </option>
+                                            <option th:value="${p.competidorVisitante.idInscripcion}"
+                                                    th:text="'Ganador: ' + (${p.competidorVisitante.equipo != null ? '[' + p.competidorVisitante.equipo.etiqueta + '] ' + p.competidorVisitante.equipo.nombreEquipo : p.competidorVisitante.usuario.nombreUsuario})">
+                                                Visitante
+                                            </option>
+                                        </select>
+                                    </div>
+
+                                    <div class="sm:col-span-3">
+                                        <button type="submit"
+                                                class="w-full py-1.5 px-3 bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-semibold rounded-lg transition">
+                                            Validar Oficial
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </article>
+                    </div>
                 </div>
             </section>
 
